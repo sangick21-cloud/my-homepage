@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상익의 홈</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem 3rem;
+    }
+    .container { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+
+    /* Search */
+    .search-wrap { display: flex; gap: 8px; }
+    .search-wrap input {
+      flex: 1; height: 44px; padding: 0 16px;
+      border-radius: 22px; border: 1px solid #ddd;
+      background: #fff; font-size: 15px; color: #1a1a1a; outline: none;
+    }
+    .search-wrap input:focus { border-color: #185FA5; box-shadow: 0 0 0 3px rgba(24,95,165,0.12); }
+    .search-wrap button {
+      height: 44px; padding: 0 22px; border-radius: 22px;
+      background: #185FA5; color: #fff; border: none;
+      font-size: 14px; font-weight: 500; cursor: pointer;
+    }
+    .search-wrap button:hover { background: #0C447C; }
+
+    /* Top row */
+    .top-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .top-row { grid-template-columns: 1fr; } }
+
+    /* Card */
+    .card {
+      background: #fff; border: 1px solid #e8e8e4;
+      border-radius: 14px; padding: 1rem 1.25rem;
+    }
+    .label {
+      font-size: 11px; font-weight: 500; color: #888;
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+    }
+
+    /* Clock */
+    .time-big { font-size: 36px; font-weight: 500; color: #1a1a1a; line-height: 1; }
+    .date-sub { font-size: 13px; color: #888; margin-top: 5px; }
+
+    /* Weather */
+    .weather-icon { font-size: 30px; display: block; margin-bottom: 4px; }
+    .weather-temp { font-size: 28px; font-weight: 500; color: #1a1a1a; }
+    .weather-desc { font-size: 13px; color: #666; margin-top: 3px; }
+    .weather-sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9E75; display: inline-block; margin-right: 5px; vertical-align: middle; }
+
+    /* News */
+    .section-title { font-size: 11px; font-weight: 500; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+    .news-list { display: flex; flex-direction: column; }
+    .news-item { padding: 9px 0; border-bottom: 1px solid #f0f0ec; display: flex; gap: 10px; align-items: flex-start; }
+    .news-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .news-num { font-size: 11px; color: #bbb; font-weight: 500; min-width: 16px; padding-top: 2px; }
+    .news-badge {
+      display: inline-block; font-size: 10px; padding: 1px 7px;
+      border-radius: 8px; background: #E6F1FB; color: #185FA5;
+      margin-bottom: 3px; font-weight: 500;
+    }
+    .news-title { font-size: 13px; color: #1a1a1a; line-height: 1.45; text-decoration: none; display: block; }
+    .news-title:hover { color: #185FA5; }
+    .news-meta { font-size: 11px; color: #aaa; margin-top: 2px; }
+    .muted { font-size: 13px; color: #aaa; padding: 8px 0; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <input type="text" id="q" placeholder="Google 검색..." onkeydown="if(event.key==='Enter')doSearch()" />
+    <button onclick="doSearch()">검색</button>
+  </div>
+
+  <!-- Clock + Weather -->
+  <div class="top-row">
+    <div class="card">
+      <div class="label">시간 / 날짜</div>
+      <div class="time-big" id="clock">--:--:--</div>
+      <div class="date-sub" id="dateline"></div>
+    </div>
+    <div class="card">
+      <div class="label"><span class="status-dot"></span>날씨 — 대전</div>
+      <div id="weather"><div class="muted">불러오는 중...</div></div>
+    </div>
+  </div>
+
+  <!-- News -->
+  <div class="card">
+    <div class="section-title">기술 뉴스</div>
+    <div id="news"><div class="muted">뉴스 불러오는 중...</div></div>
+  </div>
+
+</div>
+
+<script>
+/* ── 검색 ── */
+function doSearch() {
+  const q = document.getElementById('q').value.trim();
+  if (q) window.open('https://www.google.com/search?q=' + encodeURIComponent(q), '_blank');
+}
+
+/* ── 시계 ── */
+function tick() {
+  const n = new Date();
+  const pad = v => String(v).padStart(2,'0');
+  document.getElementById('clock').textContent = pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+  const days=['일','월','화','수','목','금','토'];
+  const mo = n.getMonth()+1;
+  document.getElementById('dateline').textContent =
+    n.getFullYear()+'년 '+mo+'월 '+n.getDate()+'일 ('+days[n.getDay()]+')';
+}
+setInterval(tick, 1000); tick();
+
+/* ── 날씨 (Open-Meteo, 무료·키 불필요) ── */
+async function loadWeather() {
+  try {
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=36.35&longitude=127.38&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FSeoul');
+    const d = await r.json(); const c = d.current;
+    const icons={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️',96:'⛈️',99:'⛈️'};
+    const descs={0:'맑음',1:'대체로 맑음',2:'부분적 흐림',3:'흐림',45:'안개',48:'안개',51:'이슬비',53:'이슬비',55:'이슬비',61:'비',63:'비',65:'강한 비',71:'눈',73:'눈',75:'강한 눈',80:'소나기',81:'소나기',82:'강한 소나기',95:'뇌우',96:'뇌우',99:'강한 뇌우'};
+    document.getElementById('weather').innerHTML = `
+      <span class="weather-icon">${icons[c.weather_code]||'🌡️'}</span>
+      <span class="weather-temp">${Math.round(c.temperature_2m)}°C</span>
+      <div class="weather-desc">${descs[c.weather_code]||''}</div>
+      <div class="weather-sub">습도 ${c.relative_humidity_2m}% · 바람 ${Math.round(c.wind_speed_10m)} km/h</div>`;
+  } catch { document.getElementById('weather').innerHTML = '<div class="muted">날씨를 불러올 수 없습니다.</div>'; }
+}
+loadWeather();
+
+/* ── 뉴스 (RSS via rss2json, 무료) ── */
+const FEEDS = [
+  { url:'https://feeds.feedburner.com/TechCrunch', label:'TechCrunch' },
+  { url:'https://www.theverge.com/rss/index.xml',  label:'The Verge' },
+  { url:'https://feeds.arstechnica.com/arstechnica/index',label:'Ars Technica'},
+];
+async function loadNews() {
+  try {
+    const items = [];
+    for (const f of FEEDS) {
+      const api = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(f.url) + '&count=3';
+      const r = await fetch(api);
+      const d = await r.json();
+      if (d.items) d.items.slice(0,2).forEach(i => items.push({ title:i.title, link:i.link, source:f.label }));
+    }
+    if (!items.length) throw new Error('no items');
+    const html = items.slice(0,6).map((n,i) => `
+      <div class="news-item">
+        <div class="news-num">${i+1}</div>
+        <div>
+          <span class="news-badge">${n.source}</span>
+          <a class="news-title" href="${n.link}" target="_blank" rel="noopener">${n.title}</a>
+        </div>
+      </div>`).join('');
+    document.getElementById('news').innerHTML = '<div class="news-list">'+html+'</div>';
+  } catch { document.getElementById('news').innerHTML = '<div class="muted">뉴스를 불러올 수 없습니다.</div>'; }
+}
+loadNews();
+</script>
+</body>
+</html>
